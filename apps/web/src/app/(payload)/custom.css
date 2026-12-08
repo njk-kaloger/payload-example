@@ -1,0 +1,10 @@
+/*
+ * This site's values for the shared admin theme (`@repo/payload/admin/theme.css`, imported
+ * just before this file). Its defaults are a neutral blue accent and the system font, so only
+ * what differs goes here. White on the accent must measure at least 4.5:1.
+ */
+:root {
+  --admin-accent: #1d4ed8; /* Tailwind blue-700, as the site's buttons: 6.7:1 with white */
+  --admin-accent-hover: #1e40af; /* blue-800 */
+  --admin-accent-active: #1e3a8a; /* blue-900 */
+}

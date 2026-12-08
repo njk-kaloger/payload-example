@@ -1,0 +1,115 @@
+# The workspace: one Next app and the packages it composes.
+packages:
+  - apps/*
+  - packages/*
+
+# Supply-chain security posture — https://pnpm.io/supply-chain-security
+#
+# Settings that pnpm 11.10.0 already defaults to are pinned explicitly anyway, so
+# that a future pnpm upgrade (or a `pnpm config set`) cannot silently relax them
+# without showing up in a diff. Where a value is stricter than the default, the
+# comment says so.
+
+# Postinstall/prepare scripts are blocked for every dependency unless it is
+# listed here. A `false` value means "this package asked to build and we said no"
+# — keep denials listed rather than deleting them, so the decision is on record.
+allowBuilds:
+  # Reached via payload (config loading / bundling). Its install script only links
+  # the platform binary into node_modules/esbuild/bin for CLI use; the JS API
+  # resolves the @esbuild/<platform> optional dependency directly at runtime, which
+  # is the only way anything here calls it. Denied, then verified: the admin panel
+  # builds and serves with this false. Flip it if a `pnpm exec esbuild` ever
+  # appears, and say why here.
+  esbuild: false
+  sharp: false
+  unrs-resolver: false
+
+# Never set this to true: it grants arbitrary code execution at install time to
+# every package in the tree, which is the exact vector recent npm worms used.
+dangerouslyAllowAllBuilds: false
+
+# Fail the install if a dependency wants a build we have not allowed, instead of
+# skipping it quietly and producing a subtly broken node_modules. (pnpm default.)
+strictDepBuilds: true
+
+# Refuse to resolve a version published less than 7 days ago. Compromised
+# releases are typically yanked within hours, so the quarantine window is what
+# stops us adopting one. Stricter than the pnpm 11 default of 1440 (24 hours).
+# Raise a genuinely urgent security patch past this with:
+#   pnpm add <pkg>@<version> --config.minimumReleaseAge=0
+minimumReleaseAge: 10080
+
+# Reject a version whose trust level dropped relative to what we already trust —
+# e.g. a package that had been publishing with provenance attestation and
+# suddenly publishes without it. Not enabled by default.
+trustPolicy: no-downgrade
+
+# The trust check compares by publish DATE, not by semver line, so a maintenance
+# backport released after a newer major line started attesting always trips it.
+# The entry below was checked against the registry and is that false positive,
+# not a takeover. Exclusions are pinned to the exact version so a
+# genuinely suspicious future release of the same package still fails.
+#
+#   pino@9.14.0 — 9.x maintenance line, published 2025-10-18, after 10.0.0
+#     (2025-10-03) made 9.x the backport branch. The distinguishing evidence is
+#     the publisher, not the date: every attested pino release is published by
+#     `GitHub Actions`, and this one is published by `matteo.collina`, a listed
+#     maintainer and the project lead — i.e. a hand publish that bypassed the CI
+#     pipeline that emits provenance. That same pipeline was demonstrably healthy
+#     on the day: 10.1.0 went out 2025-10-18 via GitHub Actions, attested, and
+#     the 10.x line has attested continuously since (through 10.3.1, 2026-02-09).
+#     Reached via payload, which pins it EXACTLY ("pino": "9.14.0"), so a version
+#     override is not available as an alternative to this exclusion.
+#
+# Re-verify with:
+#   curl -s https://registry.npmjs.org/<pkg> | jq '.versions[].dist.attestations'
+# Publisher, which is what settled the pino case:
+#   curl -s https://registry.npmjs.org/<pkg> | jq -r '.versions[] | "\(.version) \(._npmUser.name)"'
+trustPolicyExclude:
+  - pino@9.14.0
+
+# Security floors for transitive dependencies that a parent still pins below the
+# patched release. Each selector names only the vulnerable range, so a parent that
+# moves to a patched version on its own drops out of the override, and the entry
+# can be deleted once `pnpm audit` stays clean without it. Every target is in the
+# same major as the vulnerable version unless the note says otherwise.
+overrides:
+  # GHSA-2v37-7h3g-55p8 (high) — via next and @payloadcms/ui.
+  "nanoid@>=3.0.0 <3.3.18": ^3.3.18
+  # Ten advisories, high to low — via payload, @payloadcms/drizzle and graphql.
+  "fast-uri@<3.1.9": ^3.1.9
+  # GHSA-2883-xcg3-v3hh (high) — via payload.
+  "js-yaml@>=4.0.0 <4.3.2": ^4.3.2
+  # GHSA-68fv-2mgg-jv7q (high) — via next and sass.
+  "source-map-js@<1.2.2": ^1.2.2
+  # GHSA-37g9-w4hg-h9qr (high) — via payload.
+  "ws@>=8.0.0 <8.23.0": ^8.23.0
+  # Eight advisories, moderate and low — Monaco's sanitiser in the admin panel.
+  "dompurify@<3.4.17": ^3.4.17
+  # GHSA-jggr-w7fw-pc2j (moderate) — via payload.
+  "fast-copy@<3.1.0": ^3.1.0
+  # MAJOR BUMP, 20 -> 21. GHSA-834v-8h66-3h79 (code execution) has no 20.x fix.
+  # Reached only through @lexical/headless, which Payload uses for its HTML and
+  # Markdown -> Lexical converters; this app calls neither, and the converter was
+  # verified to still run on 21 when this was added. It is also the Vitest DOM
+  # (packages/test-config pins 21.0.4 directly), which this floor does not affect.
+  "happy-dom@<21.0.4": ^21.0.4
+
+auditConfig:
+  ignoreGhsas:
+    # GHSA-67mh-4wv8-2f99 (esbuild <=0.24.2, moderate): a website can read
+    # responses from esbuild's *dev server*. Reached only through drizzle-kit,
+    # which uses esbuild to load config files and never starts that server. A
+    # 0.18 -> 0.24 override would cross several breaking minors under a tool we
+    # do not control. Delete once drizzle-kit resolves a patched esbuild.
+    - GHSA-67mh-4wv8-2f99
+
+# Transitive dependencies must come from the registry. Blocks a sub-dependency
+# from pulling in a git/http/tarball source that no lockfile review would catch.
+# (pnpm 11 default.)
+blockExoticSubdeps: true
+
+# `pnpm run` / `pnpm exec` reinstall when node_modules has drifted from the
+# lockfile, so a script can never execute against unreviewed dependency state.
+# (pnpm 11 default.)
+verifyDepsBeforeRun: install

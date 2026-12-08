@@ -1,0 +1,477 @@
+/*
+ * A Payload admin theme any app here can share, driven by a handful of brand variables. It is
+ * styled to match Storybook's UI, so a CMS and a component library read as one tool — the
+ * same accent, neutral greys, radius and sidebar.
+ *
+ * ## Using it
+ *
+ * Import `@repo/payload/admin/theme.css` from the admin's `(payload)/layout.tsx`, just before
+ * its own `custom.css`, and set the brand there. Import it from the module, not with a
+ * CSS import inside custom.css: under `next dev`, Tailwind's PostCSS plugin inlines CSS imports
+ * itself and cannot resolve a package specifier.
+ *
+ *     :root {
+ *       --admin-accent: #2376d8;        primary buttons, focus ring, current nav row
+ *       --admin-accent-hover: #2076bb;
+ *       --admin-accent-active: #1a5f96;
+ *       --admin-brand: #2076bb;         the logo's colour, through `currentColor`
+ *       --admin-font: var(--font-…);    from next/font, put on <html> by the layout's htmlProps
+ *     }
+ *
+ * White on the accent must measure at least 4.5:1: it is the label on primary buttons and on
+ * the current nav row. The defaults below do (5.17:1).
+ *
+ * The admin should be light-only (`admin.theme: "light"`). Everything here maps the light
+ * palette; Payload's dark theme remaps the aliases, not these values.
+ *
+ * ## How Payload theming works, and why this file is short
+ *
+ * Payload declares everything inside its own `payload-default` cascade layer, and aliases its
+ * semantic variables onto a raw palette (`--theme-elevation-*` → `--color-base-*`). This file
+ * is unlayered, which beats every layer outright, so it needs no `!important`. Whatever a host
+ * puts after it in its own `custom.css` wins over it the same way, by coming later.
+ */
+
+:root {
+  --admin-accent: #2563eb;
+  --admin-accent-hover: #1d4ed8;
+  --admin-accent-active: #1e40af;
+  /* Text on the accent: primary buttons and the current nav row. */
+  --admin-on-accent: #ffffff;
+  --admin-brand: currentColor;
+  /* The nav's group headings: Storybook's muted text colour, 5.43:1 on the nav panel. */
+  --admin-nav-heading: #5c6570;
+  --admin-font: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  /*
+   * The neutrals. Payload's own ramp is already Storybook's grey — `--color-base-50` is
+   * `#f5f5f5`, Storybook's `appBg` — so only the steps that differ are set.
+   */
+  --color-base-150: #e0e0e0; /* appBorderColor; Payload's border (--theme-border-color) */
+  --color-base-600: #666666; /* barTextColor */
+  --color-base-800: #333333; /* textColor; Payload's body text (--theme-text) */
+
+  /* Storybook's appBorderRadius and inputBorderRadius are both 4; Payload's small radius is 3px. */
+  --style-radius-s: 4px;
+
+  /* Storybook's `fontBase`: one face for everything, headings included. */
+  --font-body:
+    var(--admin-font), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  /*
+   * Payload's own focus ring (`--accessibility-outline`, drawn on some controls through
+   * `::after`) in the accent, so it agrees with the ring below.
+   */
+  --accessibility-outline: 2px solid var(--admin-accent);
+}
+
+/*
+ * The primary button in the accent rather than Payload's near-black. This is the one place a
+ * targeted override beats a palette change: `--theme-elevation-800` is the button's
+ * background AND most of the body text, so remapping it would repaint the whole panel.
+ * Payload's button reads four locals, so setting them keeps its own hover and disabled logic.
+ */
+.btn--style-primary {
+  --bg-color: var(--admin-accent);
+  --color: var(--admin-on-accent);
+  --hover-bg: var(--admin-accent-hover);
+  --hover-color: var(--admin-on-accent);
+}
+
+.btn--style-primary:active {
+  --bg-color: var(--admin-accent-active);
+}
+
+/*
+ * The focus ring, in the accent: a brand colour carries no status meaning, where a green ring
+ * on a form field is easily read as "valid". `:focus-visible`, not `:focus`, so a mouse click
+ * does not leave a ring behind.
+ */
+:where(input, select, textarea, button, a, [tabindex]):focus-visible {
+  outline: 2px solid var(--admin-accent);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+/*
+ * ## The nav, as Storybook's sidebar
+ *
+ * A grey panel (`appBg`) beside the white content (`appContentBg`), the brand mark at its
+ * head, group headings as Storybook's section headings, and the current page a filled accent
+ * row.
+ */
+.nav {
+  background: var(--theme-elevation-50);
+  border-inline-end-color: var(--theme-border-color);
+}
+
+/* A brand mark at the head of the nav (`admin.components.beforeNavLinks`), wearing this class. */
+.admin-nav-brand {
+  display: inline-flex;
+  margin-block-end: calc(var(--base) * 1.25);
+  border-radius: var(--style-radius-m);
+  color: var(--admin-brand);
+}
+
+/*
+ * Group headings, as Storybook's section headings: 11px bold uppercase at 0.16em tracking.
+ * The 8px inline padding matches the links below, so the headings and their links share an
+ * edge.
+ */
+.nav-group__toggle {
+  align-items: center;
+  padding-inline: 8px;
+  color: var(--admin-nav-heading);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.nav-group__toggle svg {
+  margin-block-start: 0;
+}
+
+/*
+ * Links: 28px rows with a 4px radius and 8px inline padding, Storybook's sidebar item.
+ * Payload's padding is all on the inline end, which would put the fill flush against the
+ * label's start.
+ */
+.nav__link {
+  min-block-size: 28px;
+  padding-inline: 8px;
+  border-radius: var(--style-radius-m);
+  inline-size: 100%;
+  box-sizing: border-box;
+}
+
+/* The keyboard ring on a nav link sits inside the row, so the panel's edge cannot clip it. */
+.nav a.nav__link:focus-visible {
+  outline-offset: -2px;
+  text-decoration: none;
+}
+
+/* Hover is a light accent tint rather than Payload's underline, as Storybook's rows. */
+.nav a.nav__link:hover {
+  background: color-mix(in srgb, var(--admin-accent) 8%, transparent);
+  text-decoration: none;
+}
+
+/*
+ * The current page: a filled accent row, Storybook's selected item. Payload marks it only by
+ * rendering a 2px bar (`.nav__link-indicator`) inside the link, so that is what the selector
+ * keys on, and the bar goes because the fill replaces it. On the list view the row is a
+ * `div`; on a document's edit view it is still a link, so it keeps a hover.
+ */
+.nav .nav__link:has(.nav__link-indicator) {
+  background: var(--admin-accent);
+  color: var(--admin-on-accent);
+  font-weight: 700;
+  padding-inline-start: 8px;
+}
+
+.nav a.nav__link:has(.nav__link-indicator):hover {
+  background: var(--admin-accent-hover);
+}
+
+/* A ring in the accent inside an accent row would vanish. */
+.nav a.nav__link:has(.nav__link-indicator):focus-visible {
+  outline-color: var(--admin-on-accent);
+}
+
+.nav__link-indicator {
+  display: none;
+}
+
+/* The labelled sign-out control (`SignOutButton`) in the nav's foot, as a nav row. */
+.nav__log-out {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 28px;
+  padding-inline: 8px;
+  border-radius: var(--style-radius-m);
+  color: var(--theme-text);
+  text-decoration: none;
+}
+
+.nav__log-out:hover {
+  background: color-mix(in srgb, var(--admin-accent) 8%, transparent);
+}
+
+/*
+ * `WhereUsed` (`admin/where-used.tsx`): where a document is used, one row per place, a link to
+ * where it is edited over the blocks that show it.
+ */
+.where-used__label {
+  margin: 0 0 4px;
+  font-weight: 600;
+}
+
+.where-used__places {
+  display: grid;
+  gap: 10px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.where-used__place {
+  padding-block-end: 10px;
+  border-block-end: 1px solid var(--theme-elevation-100);
+  overflow-wrap: anywhere;
+}
+
+.where-used__place > a {
+  color: var(--admin-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.where-used__place > a:hover {
+  color: var(--admin-accent-hover, var(--admin-accent));
+}
+
+.where-used__draft,
+.where-used__detail {
+  color: var(--theme-elevation-600);
+}
+
+.where-used__detail {
+  display: block;
+  font-size: 0.9em;
+}
+
+/*
+ * The confirmation a shared record's Save button asks for (shared-save-button.tsx): the places
+ * one save changes, as the where-used list draws them.
+ */
+.shared-save__places {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shared-save__places > li {
+  display: grid;
+  padding-block-end: 8px;
+  border-block-end: 1px solid var(--theme-elevation-100);
+}
+
+.shared-save__title {
+  overflow-wrap: anywhere;
+}
+
+.shared-save__draft,
+.shared-save__detail {
+  color: var(--theme-elevation-600);
+}
+
+.shared-save__detail {
+  font-size: 0.9em;
+}
+
+/*
+ * The Search and sharing tab (seo-preview.tsx). The Google result copies Google's own type and
+ * colours (Arial, #1a0dab titles, #4d5156 text) because the point is to look like the page it
+ * previews; the title is cut by width, as Google cuts it, at about 600px.
+ */
+.seo-preview {
+  display: grid;
+  gap: 24px;
+  margin-block-end: 32px;
+}
+
+.seo-preview__notice {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: var(--style-radius-s);
+  background: var(--theme-warning-100);
+  color: var(--theme-warning-800);
+}
+
+.seo-preview__panel {
+  display: grid;
+  gap: 8px;
+}
+
+.seo-preview__heading {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--theme-elevation-600);
+}
+
+.seo-preview__google {
+  display: grid;
+  gap: 4px;
+  max-inline-size: 600px;
+  padding: 16px;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: var(--style-radius-s);
+  background: #fff;
+  font-family: Arial, sans-serif;
+}
+
+.seo-preview__google p {
+  margin: 0;
+}
+
+.seo-preview__google-site {
+  display: grid;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.seo-preview__google-name {
+  color: #202124;
+}
+
+.seo-preview__google-url {
+  overflow: hidden;
+  font-size: 12px;
+  color: #4d5156;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.seo-preview__google-title {
+  overflow: hidden;
+  font-size: 20px;
+  line-height: 26px;
+  color: #1a0dab;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.seo-preview__google-description {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 14px;
+  line-height: 22px;
+  color: #4d5156;
+}
+
+.seo-preview__missing {
+  font-style: italic;
+  color: var(--theme-elevation-500);
+}
+
+.seo-preview__card {
+  /* A column, not a grid: a grid sized the image row before the image's aspect ratio applied,
+     and the card came out shorter than its contents. */
+  display: flex;
+  flex-direction: column;
+  max-inline-size: 500px;
+  overflow: hidden;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: var(--style-radius-s);
+  background: #fff;
+}
+
+.seo-preview__card-image {
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  aspect-ratio: 1.91 / 1;
+  overflow: hidden;
+  background: var(--theme-elevation-50);
+}
+
+.seo-preview__card-image img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.seo-preview__card-text {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border-block-start: 1px solid var(--theme-elevation-150);
+  font-family: Helvetica, Arial, sans-serif;
+}
+
+.seo-preview__card-text p {
+  margin: 0;
+}
+
+.seo-preview__card-host {
+  font-size: 12px;
+  text-transform: uppercase;
+  color: #606770;
+}
+
+.seo-preview__card-title {
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 20px;
+  color: #1d2129;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.seo-preview__card-description {
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 20px;
+  color: #606770;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.seo-preview__types {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-inline-start: 20px;
+}
+
+.seo-preview__raw pre {
+  max-block-size: 400px;
+  overflow: auto;
+  padding: 12px;
+  border-radius: var(--style-radius-s);
+  background: var(--theme-elevation-50);
+  font-size: 12px;
+}
+
+.seo-preview__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  margin: 0;
+}
+
+.seo-preview__button {
+  padding: 4px 12px;
+  border: 1px solid var(--theme-elevation-250);
+  border-radius: var(--style-radius-s);
+  background: var(--theme-elevation-0);
+  color: var(--theme-elevation-800);
+  font: inherit;
+  cursor: pointer;
+}
+
+/* The length under an SEO title or description, as it is typed. */
+.seo-length {
+  margin: 6px 0 0;
+  font-size: 0.9em;
+  color: var(--theme-elevation-600);
+}
+
+.seo-length--long,
+.seo-length--short {
+  color: var(--theme-warning-750, var(--theme-warning-800));
+}
+
+.seo-length--over {
+  color: var(--theme-error-750, var(--theme-error-800));
+}

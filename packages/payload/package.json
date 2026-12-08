@@ -1,0 +1,60 @@
+{
+  "name": "@repo/payload",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Payload CMS building blocks any app in this monorepo can share: field builders, access, hooks, hardening, cache clearing, live preview and admin UI",
+  "type": "module",
+  "exports": {
+    "./fields": "./src/fields/index.ts",
+    "./access": "./src/access/index.ts",
+    "./hooks": "./src/hooks/index.ts",
+    "./hardening": "./src/hardening/index.ts",
+    "./cache": "./src/cache/index.ts",
+    "./preview": "./src/preview/index.ts",
+    "./preview/routes": "./src/preview/routes.ts",
+    "./preview/client": "./src/preview/client.tsx",
+    "./usage": "./src/usage/index.ts",
+    "./seo": "./src/seo/index.ts",
+    "./seo/json-ld-script": "./src/seo/json-ld-script.tsx",
+    "./admin/grid": "./src/admin/grid/index.ts",
+    "./admin/authorship-field": "./src/admin/authorship-field.tsx",
+    "./admin/path-field": "./src/admin/path-field.tsx",
+    "./admin/row-label": "./src/admin/row-label.tsx",
+    "./admin/preview-link": "./src/admin/preview-link.tsx",
+    "./admin/shared-save-button": "./src/admin/shared-save-button.tsx",
+    "./admin/where-used": "./src/admin/where-used.tsx",
+    "./admin/seo-preview": "./src/admin/seo-preview.tsx",
+    "./admin/schedule-explainer": "./src/admin/schedule-explainer.tsx",
+    "./admin/sign-out-button": "./src/admin/sign-out-button.tsx",
+    "./admin/theme.css": "./src/admin/theme.css"
+  },
+  "scripts": {
+    "check-types": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@payloadcms/admin-bar": "3.94.2",
+    "@payloadcms/live-preview-react": "3.94.2"
+  },
+  "peerDependencies": {
+    "@payloadcms/ui": "3.94.2",
+    "next": "16.4.6",
+    "payload": "^3.94.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@payloadcms/ui": "3.94.2",
+    "@repo/test-config": "workspace:*",
+    "@repo/typescript-config": "workspace:*",
+    "@types/node": "^24.19.2",
+    "@types/react": "^19.3.1",
+    "@types/react-dom": "^19.3.0",
+    "next": "16.4.6",
+    "payload": "^3.94.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "6.0.3",
+    "vitest": "5.1.1"
+  }
+}

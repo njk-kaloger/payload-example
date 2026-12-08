@@ -1,0 +1,35 @@
+# dependencies
+node_modules/
+
+# testing
+coverage/
+
+# next.js
+.next/
+out/
+build/
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+.pnpm-debug.log*
+
+# env files: only .env.example is committed
+.env
+.env*.local
+
+# turborepo
+.turbo/
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# Payload uploads on local disk (no storage adapter yet)
+apps/web/media/
